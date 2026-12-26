@@ -1,3 +1,4 @@
+
 """FastAPI app: background worker, JSON API and dashboard."""
 import asyncio
 import json
@@ -17,9 +18,10 @@ sync_lock = asyncio.Lock()
 
 
 async def sync():
-    async with sync_lock:      # never run two cycles at once
+    async with sync_lock:
         return await asyncio.to_thread(
-            pipeline.run_once, state["gmail"], state["llm"], state["calendar"])
+            pipeline.run_once, state["gmail"], state["llm"], state["calendar"]
+        )
 
 
 async def worker():
@@ -42,8 +44,16 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Email AI Assistant", lifespan=lifespan)
-# blocks DNS-rebinding: only local host names are accepted
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=[
+        "localhost",
+        "127.0.0.1",
+        "testserver",
+        "autonomous-email-ai-assistant.onrender.com"
+    ]
+)
 
 
 def csrf(x_csrf_token: str = Header("")):
